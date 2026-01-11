@@ -1,0 +1,93 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+*.test.js.snap
+
+# Production
+build/
+dist/
+.next/
+out/
+
+# Environment variables (CRITICAL SECURITY)
+.env
+.env.*
+!.env.example
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+prisma/migrations/*_migration/
+!prisma/migrations/migration_lock.toml
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+debug.log
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+desktop.ini
+
+# IDE
+.vscode/
+!.vscode/settings.json.example
+!.vscode/extensions.json
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.code-workspace
+
+# Backup files
+*.backup
+*.backup[0-9]
+*.backup[0-9][0-9]
+*.bak
+*.bak[0-9]
+*.old
+*.orig
+*~
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+.cache/
+
+# Misc
+.turbo
+.vercel
+.next/cache/
+.eslintcache
+
+# Security - Never commit these
+*_SECRET*
+*_KEY*
+*_TOKEN*
+credentials.json
+serviceAccountKey.json
+
+# Local development
+.local/
+local/
+tmp/
+temp/
+
+# Documentation que pode conter info sensível
+CLEANUP_REPORT.md

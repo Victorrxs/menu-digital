@@ -1,0 +1,310 @@
+/**
+ * 🎨 MELHORIAS CSS - Feedback Visual
+ * 
+ * Adicione estas classes ao seu globals.css existente
+ */
+
+/* ========================================
+   ANIMAÇÃO DO BOTÃO DE GARÇOM
+   ======================================== */
+
+/* Estado: Aguardando Atendimento */
+.waiter-call-btn.active {
+  background: linear-gradient(135deg, #D4AF37 0%, #FFD700 100%) !important;
+  color: #000 !important;
+  animation: waiter-pulse 2s ease-in-out infinite, waiter-glow 1.5s ease-in-out infinite !important;
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.6), 0 0 40px rgba(212, 175, 55, 0.4) !important;
+  border: 2px solid #FFD700 !important;
+}
+
+/* Animação de Pulso */
+@keyframes waiter-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* Animação de Brilho */
+@keyframes waiter-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.6), 0 0 40px rgba(212, 175, 55, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.8), 0 0 60px rgba(212, 175, 55, 0.6);
+  }
+}
+
+/* Ícone rotacionando */
+.waiter-call-btn.active .waiter-icon {
+  display: inline-block;
+  animation: waiter-wave 1s ease-in-out infinite;
+}
+
+@keyframes waiter-wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-15deg);
+  }
+  75% {
+    transform: rotate(15deg);
+  }
+}
+
+/* Indicador de "Chamando..." */
+.waiter-call-btn.active::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  background: #ff4444;
+  border-radius: 50%;
+  border: 2px solid #000;
+  animation: badge-pulse 1s ease-in-out infinite;
+}
+
+@keyframes badge-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.7;
+  }
+}
+
+/* ========================================
+   FEEDBACK VISUAL DE ITEM ADICIONADO
+   ======================================== */
+
+/* Toast customizado para itens adicionados */
+.item-added-toast {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+  z-index: 10000;
+  animation: slide-in-right 0.3s ease-out, fade-out 0.3s ease-out 2.7s;
+  pointer-events: none;
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* ========================================
+   CONTADOR DE CARRINHO ANIMADO
+   ======================================== */
+
+.cart-badge-animate {
+  animation: cart-bounce 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes cart-bounce {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ========================================
+   INDICADOR DE MODO OFFLINE
+   ======================================== */
+
+.offline-indicator {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 165, 0, 0.95);
+  color: #000;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  z-index: 10000;
+  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3);
+  animation: offline-pulse 2s ease-in-out infinite;
+}
+
+@keyframes offline-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* ========================================
+   MODAL DE UPSELL ANIMADO
+   ======================================== */
+
+.upsell-modal {
+  animation: upsell-slide-up 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes upsell-slide-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.upsell-item {
+  padding: 16px;
+  border: 2px solid rgba(212, 175, 55, 0.3);
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.05);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.upsell-item:hover {
+  background: rgba(212, 175, 55, 0.15);
+  border-color: rgba(212, 175, 55, 0.6);
+  transform: translateX(4px);
+}
+
+.upsell-item:active {
+  transform: scale(0.98);
+}
+
+/* ========================================
+   CATEGORIA ATIVA (SCROLL SPY)
+   ======================================== */
+
+.category-pill.in-view {
+  position: relative;
+}
+
+.category-pill.in-view::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 6px;
+  height: 6px;
+  background: #D4AF37;
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+}
+
+/* ========================================
+   COUNTDOWN BUTTON
+   ======================================== */
+
+.btn-countdown {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #D4AF37 0%, #FFD700 100%);
+  color: #000;
+  border: none;
+  padding: 16px 24px;
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  width: 100%;
+}
+
+.btn-countdown .progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: #C62828;
+  transition: width 1s linear;
+}
+
+.countdown-text {
+  position: relative;
+  z-index: 1;
+}
+
+/* ========================================
+   LOADING SKELETON SHIMMER
+   ======================================== */
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+}
+
+/* ========================================
+   RESPONSIVIDADE
+   ======================================== */
+
+@media (max-width: 768px) {
+  .waiter-call-btn.active::after {
+    width: 10px;
+    height: 10px;
+  }
+  
+  .item-added-toast {
+    right: 10px;
+    font-size: 0.85rem;
+  }
+}

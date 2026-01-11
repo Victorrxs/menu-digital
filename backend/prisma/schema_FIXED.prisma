@@ -1,0 +1,172 @@
+// ⚠️ SCHEMA MULTI-TENANT CORRIGIDO E MELHORADO
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum PlanType {
+  STARTER
+  PRO
+  ENTERPRISE
+}
+
+enum OrderStatus {
+  PENDING
+  PREPARING
+  READY
+  DELIVERED
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderStatus {
+  PENDING
+  PREPARING
+  READY
+  DELIVERED
+  COMPLETED
+  CANCELLED
+}
+
+// 🏢 Tabela de Restaurantes (Multi-Tenant Core)
+model Restaurant {
+  id            String    @id @default(uuid())
+  name          String
+  slug          String    @unique // Para URLs: dominio.com/slug/mesa-1
+  email         String    @unique
+  phone         String?
+  plan          PlanType  @default(STARTER)
+  planStartedAt DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relações
+  products      Product[]
+  tables        Table[]
+  orders        Order[]
+  categories    Category[]
+  
+  @@index([slug])
+  @@index([plan])
+}
+
+// 🪑 Mesas (COM restaurant_id)
+model Table {
+  id                  Int      @id @default(autoincrement())
+  number              Int
+  status              String   @default("FREE") // FREE | OCCUPIED | BILL_REQUESTED
+  qr_code             String?
+  current_session_token String? // Token de segurança da sessão ativa
+  restaurant_id       String   // 🔑 CHAVE DO MULTI-TENANT
+  
+  restaurant          Restaurant @relation(fields: [restaurant_id], references: [id], onDelete: Cascade)
+  orders              Order[]
+  
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  
+  @@unique([restaurant_id, number]) // Número de mesa único por restaurante
+  @@index([restaurant_id, status])
+}
+
+// 📂 Categorias Customizadas (COM restaurant_id)
+model Category {
+  id            String   @id @default(uuid())
+  name          String
+  slug          String
+  icon          String?
+  order         Int      @default(0)
+  restaurant_id String   // 🔑 CHAVE DO MULTI-TENANT
+  
+  restaurant    Restaurant @relation(fields: [restaurant_id], references: [id], onDelete: Cascade)
+  products      Product[]
+  
+  createdAt     DateTime @default(now())
+  
+  @@unique([restaurant_id, slug])
+  @@index([restaurant_id, order])
+}
+
+// 🍱 Produtos (COM restaurant_id)
+model Product {
+  id            String   @id @default(uuid())
+  name          String
+  description   String?
+  price         Decimal  @db.Decimal(10, 2)
+  category      String   // categoria simples (entrada, sushi, etc)
+  category_id   String?  // categoria customizada (opcional)
+  image_url     String?
+  is_available  Boolean  @default(true)
+  restaurant_id String   // 🔑 CHAVE DO MULTI-TENANT
+  
+  restaurant    Restaurant @relation(fields: [restaurant_id], references: [id], onDelete: Cascade)
+  custom_category Category? @relation(fields: [category_id], references: [id])
+  orderItems    OrderItem[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  @@index([restaurant_id, category])
+  @@index([restaurant_id, is_available])
+}
+
+// 📋 Pedidos (COM restaurant_id)
+model Order {
+  id            String      @id @default(uuid())
+  table_id      Int
+  status        OrderStatus @default(PENDING)
+  total         Decimal     @db.Decimal(10, 2)
+  notes         String?
+  restaurant_id String      // 🔑 CHAVE DO MULTI-TENANT
+  
+  table         Table       @relation(fields: [table_id], references: [id])
+  restaurant    Restaurant  @relation(fields: [restaurant_id], references: [id], onDelete: Cascade)
+  items         OrderItem[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  @@index([restaurant_id, status, createdAt])
+  @@index([restaurant_id, table_id])
+}
+
+// 🍽️ Itens do Pedido
+model OrderItem {
+  id          String  @id @default(uuid())
+  order_id    String
+  product_id  String
+  quantity    Int
+  price       Decimal @db.Decimal(10, 2)
+  notes       String?
+  
+  // Split Payment
+  paid_amount Decimal @default(0) @db.Decimal(10, 2)
+  is_paid     Boolean @default(false)
+  paid_by     String? // user_id de quem pagou
+  
+  order       Order   @relation(fields: [order_id], references: [id], onDelete: Cascade)
+  product     Product @relation(fields: [product_id], references: [id])
+  
+  @@index([order_id])
+}
+
+// 👤 Usuários Admin (Futuro)
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  password_hash String
+  name          String
+  role          String   @default("admin") // admin | waiter | kitchen
+  restaurant_id String?  // Vinculado a um restaurante
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  @@index([restaurant_id])
+}
